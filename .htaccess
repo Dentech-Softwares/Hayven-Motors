@@ -1,0 +1,12 @@
+Options -Indexes
+RewriteEngine On
+
+# Prevent access to config and includes
+<FilesMatch "^(config|includes)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Limit upload size
+php_value upload_max_filesize 10M
+php_value post_max_size 10M
