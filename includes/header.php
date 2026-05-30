@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         :root {
-            --primary: #2563eb;
+            --primary: #e11d48;
             --secondary: #64748b;
             --accent: #f59e0b;
             --success: #10b981;
@@ -19,6 +19,33 @@
             --text-light: #64748b;
             --border: #e2e8f0;
             --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        @keyframes floatingEntry {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shimmer {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .shimmer-text {
+            background: linear-gradient(to right, #ef4444 20%, #4ade80 50%, #ffffff 80%); 
+            background-size: 200% auto; 
+            color: transparent; 
+            -webkit-background-clip: text; 
+            background-clip: text; 
+            animation: shimmer 4s linear infinite; 
+            font-weight: bold;
         }
 
         * {
@@ -38,6 +65,11 @@
             max-width: 1200px;
             margin: 0 auto;
             padding: 0 1rem;
+            animation: floatingEntry 0.6s ease-out forwards;
+        }
+
+        .navbar .container {
+            animation: none;
         }
 
         /* Navbar */
@@ -98,12 +130,14 @@
         }
 
         .btn-primary {
-            background-color: var(--primary);
+            background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
             color: white;
+            box-shadow: 0 2px 4px rgba(225, 29, 72, 0.2);
         }
 
         .btn-primary:hover {
-            background-color: #1d4ed8;
+            background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.4);
         }
 
         .btn-outline {
@@ -120,7 +154,7 @@
         .hero {
             padding: 4rem 0;
             text-align: center;
-            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
             border-bottom: 1px solid var(--border);
         }
 
@@ -128,7 +162,7 @@
             font-size: 2.5rem;
             font-weight: 800;
             margin-bottom: 1rem;
-            color: #1e3a8a;
+            color: #881337;
         }
 
         .hero p {
@@ -144,7 +178,7 @@
             border-radius: 0.75rem;
             border: 1px solid var(--border);
             overflow: hidden;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
         }
 
         .card:hover {
@@ -162,7 +196,7 @@
             text-transform: uppercase;
         }
 
-        .badge-primary { background: #dbeafe; color: #1e40af; }
+        .badge-primary { background: #ffe4e6; color: #9f1239; }
         .badge-success { background: #dcfce7; color: #166534; }
         .badge-warning { background: #fef9c3; color: #854d0e; }
         .badge-danger { background: #fee2e2; color: #991b1b; }

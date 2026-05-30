@@ -66,6 +66,7 @@ require_once 'includes/header.php';
     </div>
 </section>
 
+
 <!-- Listings Section -->
 <section style="padding: 4rem 0;">
     <div class="container">

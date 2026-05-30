@@ -1,31 +1,42 @@
 <?php
 require_once '../includes/auth.php';
-requireRole(['admin', 'sales_manager']);
+requireRole(['admin', 'sales_manager', 'inventory_manager']);
 
 // Handle status updates
 if (isset($_GET['approve'])) {
+    requireRole(['admin', 'sales_manager']);
     $id = (int)$_GET['approve'];
     $stmt = $pdo->prepare("UPDATE cars SET status = 'approved', approved_at = CURRENT_TIMESTAMP WHERE id = ?");
     $stmt->execute([$id]);
     
-    // If approved from dashboard, redirect back to dashboard
-    if (strpos($_SERVER['HTTP_REFERER'], 'dashboard.php') !== false) {
-        header("Location: dashboard.php?success=approved");
+    $referrer = $_SERVER['HTTP_REFERER'] ?? '';
+    if (strpos($referrer, 'dashboard.php') !== false) {
+        redirect('admin/dashboard.php?success=approved');
     } else {
-        header("Location: manage_cars.php?success=approved");
+        redirect('admin/manage_cars.php?success=approved');
     }
     exit();
 }
 
 if (isset($_GET['reject'])) {
+    requireRole(['admin', 'sales_manager']);
     $id = (int)$_GET['reject'];
     $stmt = $pdo->prepare("DELETE FROM cars WHERE id = ?");
     $stmt->execute([$id]);
-    header("Location: manage_cars.php?success=rejected");
+    redirect('admin/manage_cars.php?success=rejected');
+    exit();
+}
+
+if (isset($_GET['delete'])) {
+    $id = (int)$_GET['delete'];
+    $stmt = $pdo->prepare("DELETE FROM cars WHERE id = ?");
+    $stmt->execute([$id]);
+    redirect('admin/manage_cars.php?success=deleted');
     exit();
 }
 
 if (isset($_GET['sold'])) {
+    requireRole(['admin', 'sales_manager']);
     $id = (int)$_GET['sold'];
     $pdo->beginTransaction();
     try {
@@ -42,11 +53,11 @@ if (isset($_GET['sold'])) {
         $stmt->execute([$id, $car['price']]);
 
         $pdo->commit();
-        header("Location: manage_cars.php?success=sold");
+        redirect('admin/manage_cars.php?success=sold');
         exit();
     } catch (Exception $e) {
         $pdo->rollBack();
-        header("Location: manage_cars.php?error=sale_failed");
+        redirect('admin/manage_cars.php?error=sale_failed');
         exit();
     }
 }
@@ -105,12 +116,18 @@ require_once '../includes/header.php';
                         </td>
                         <td style="padding: 1rem;">
                             <div style="display: flex; gap: 0.5rem;">
-                                <?php if ($car['status'] == 'pending'): ?>
-                                    <a href="?approve=<?php echo $car['id']; ?>" class="btn btn-primary" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">Approve</a>
-                                    <a href="?reject=<?php echo $car['id']; ?>" class="btn btn-outline" onclick="return confirm('Reject and delete listing?')" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; color: var(--danger); border-color: var(--danger);">Reject</a>
-                                <?php elseif ($car['status'] == 'approved'): ?>
-                                    <a href="?sold=<?php echo $car['id']; ?>" class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; border-color: var(--success); color: var(--success);">Mark Sold</a>
+                                <?php if (hasRole(['admin', 'sales_manager'])): ?>
+                                    <?php if ($car['status'] == 'pending'): ?>
+                                        <a href="<?php echo getBaseUrl(); ?>admin/manage_cars.php?approve=<?php echo $car['id']; ?>" class="btn btn-primary" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">Approve</a>
+                                        <a href="<?php echo getBaseUrl(); ?>admin/manage_cars.php?reject=<?php echo $car['id']; ?>" class="btn btn-outline" onclick="return confirm('Reject and delete listing?')" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; color: var(--danger); border-color: var(--danger);">Reject</a>
+                                    <?php elseif ($car['status'] == 'approved'): ?>
+                                        <a href="<?php echo getBaseUrl(); ?>admin/manage_cars.php?sold=<?php echo $car['id']; ?>" class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; border-color: var(--success); color: var(--success);">Mark Sold</a>
+                                    <?php endif; ?>
                                 <?php endif; ?>
+                                
+                                <a href="<?php echo getBaseUrl(); ?>admin/edit_car.php?id=<?php echo $car['id']; ?>" class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;"><i class="fas fa-edit"></i> Edit</a>
+                                
+                                <a href="<?php echo getBaseUrl(); ?>admin/manage_cars.php?delete=<?php echo $car['id']; ?>" class="btn btn-outline" onclick="return confirm('Are you sure you want to permanently delete this listing?')" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; color: var(--danger); border-color: var(--danger);"><i class="fas fa-trash"></i> Delete</a>
                             </div>
                         </td>
                     </tr>

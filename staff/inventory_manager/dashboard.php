@@ -2,6 +2,15 @@
 require_once '../../includes/auth.php';
 requireRole(['admin', 'inventory_manager']);
 
+// Handle deletion logic
+if (isset($_GET['delete'])) {
+    $id = (int)$_GET['delete'];
+    $stmt = $pdo->prepare("DELETE FROM cars WHERE id = ?");
+    $stmt->execute([$id]);
+    redirect('staff/inventory_manager/dashboard.php?success=deleted');
+    exit();
+}
+
 $stmt = $pdo->prepare("SELECT cars.*, (SELECT image_path FROM car_images WHERE car_id = cars.id LIMIT 1) as main_image FROM cars ORDER BY created_at DESC");
 $stmt->execute();
 $cars = $stmt->fetchAll();
@@ -14,6 +23,10 @@ require_once '../../includes/header.php';
         <h2>Inventory Manager Dashboard</h2>
         <a href="add_car.php" class="btn btn-primary"><i class="fas fa-plus"></i> Add New Car Listing</a>
     </div>
+
+    <?php if (isset($_GET['success'])): ?>
+        <div class="badge badge-success" style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border-radius: 0.5rem;">Listing deleted successfully!</div>
+    <?php endif; ?>
 
     <div class="card" style="overflow-x: auto;">
         <table style="width: 100%; border-collapse: collapse; text-align: left;">
@@ -54,8 +67,8 @@ require_once '../../includes/header.php';
                         </td>
                         <td style="padding: 1rem;">
                             <div style="display: flex; gap: 0.5rem;">
-                                <a href="edit_car.php?id=<?php echo $car['id']; ?>" class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;"><i class="fas fa-edit"></i> Edit</a>
-                                <a href="delete_car.php?id=<?php echo $car['id']; ?>" class="btn btn-outline" onclick="return confirm('Delete this listing?')" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; color: var(--danger); border-color: var(--danger);"><i class="fas fa-trash"></i> Delete</a>
+                                <a href="<?php echo getBaseUrl(); ?>admin/edit_car.php?id=<?php echo $car['id']; ?>" class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;"><i class="fas fa-edit"></i> Edit</a>
+                                <a href="dashboard.php?delete=<?php echo $car['id']; ?>" class="btn btn-outline" onclick="return confirm('Delete this listing?')" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; color: var(--danger); border-color: var(--danger);"><i class="fas fa-trash"></i> Delete</a>
                             </div>
                         </td>
                     </tr>

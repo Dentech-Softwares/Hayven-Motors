@@ -47,7 +47,7 @@ require_once '../includes/header.php';
                 $is_mine = ($msg['sender_id'] == $user_id);
                 $is_unread = (!$msg['is_read'] && $msg['receiver_id'] == $user_id);
             ?>
-            <div style="border-bottom: 1px solid var(--border); padding: 1.5rem 0; display: flex; flex-direction: column; gap: 0.5rem; <?php if ($is_unread) echo 'background-color: #f0f7ff; margin-left: -1.5rem; margin-right: -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem;'; ?>">
+            <div style="border-bottom: 1px solid var(--border); padding: 1.5rem 0; display: flex; flex-direction: column; gap: 0.5rem; <?php if ($is_unread) echo 'background-color: #fff1f2; margin-left: -1.5rem; margin-right: -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem;'; ?>">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                     <div>
                         <span style="font-weight: 700;"><?php echo $msg['sender_name']; ?></span> 
